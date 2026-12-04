@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.cuecontrol.pool'
+    compileSdk 34
+    defaultConfig { applicationId 'com.cuecontrol.pool'; minSdk 24; targetSdk 34; versionCode 1; versionName '1.0' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+// Fetches the 3D library once while building, so the installed app works offline.
+tasks.register('fetchThree') {
+    def out = file('src/main/assets/three.min.js')
+    doLast {
+        if (!out.exists() || out.length() < 100000) {
+            new URL('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').withInputStream { i -> out.withOutputStream { it << i } }
+        }
+    }
+}
+preBuild.dependsOn 'fetchThree'
